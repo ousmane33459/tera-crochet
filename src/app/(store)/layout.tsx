@@ -1,40 +1,24 @@
-import type { Metadata } from "next";
-import { Geist, Playfair_Display } from "next/font/google";
-import "./globals.css";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { CatalogProvider } from "@/components/catalog/CatalogProvider";
+import { getProducts } from "@/lib/products";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+// Le catalogue est relu au plus toutes les 60 secondes : un produit ajouté ou
+// un prix modifié apparaît vite partout (panier, commande, favoris compris).
+export const revalidate = 60;
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-});
-
-// Tant que le site n'est pas officiellement lancé, les moteurs de recherche
-// ne doivent pas l'indexer. Au lancement : ajouter NEXT_PUBLIC_ALLOW_INDEXING=true
-// dans les variables d'environnement de Vercel, puis redéployer.
-const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
-
-export const metadata: Metadata = {
-  title: "TERA CROCHET — L'Afrique au bout des mailles",
-  description:
-    "Vêtements et accessoires en crochet faits main. Découvrez nos créations uniques, livrées partout au Sénégal.",
-  robots: allowIndexing
-    ? { index: true, follow: true }
-    : { index: false, follow: false },
-};
-
-export default function RootLayout({
+export default async function StoreLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const products = await getProducts();
+
   return (
-    <html lang="fr">
-      <body className={`${geistSans.variable} ${playfair.variable} antialiased`}>
-        {children}
-      </body>
-    </html>
+    <CatalogProvider products={products}>
+      <div className="min-h-screen bg-ivory text-ink">
+        <Header />
+        <main>{children}</main>
+        <Footer />
+      </div>
+    </CatalogProvider>
   );
 }
