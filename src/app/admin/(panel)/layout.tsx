@@ -1,13 +1,10 @@
 import Link from "next/link";
-import { LayoutDashboard, LogOut, Package, ShoppingBag } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { logout } from "@/app/admin/actions";
+import AdminNav from "@/components/admin/AdminNav";
+import UserMenu from "@/components/admin/UserMenu";
+import YarnIcon from "@/components/admin/YarnIcon";
 import { requireAdmin } from "@/lib/admin";
-
-const navItems = [
-  { label: "Tableau de bord", href: "/admin/dashboard", icon: LayoutDashboard },
-  { label: "Commandes", href: "/admin/commandes", icon: ShoppingBag },
-  { label: "Produits", href: "/admin/produits", icon: Package },
-];
 
 export default async function PanelLayout({
   children,
@@ -15,35 +12,30 @@ export default async function PanelLayout({
   const { email } = await requireAdmin();
 
   return (
-    <div className="min-h-screen bg-[#F4F1EC] text-ink lg:flex">
-      <aside className="bg-[#1B2336] text-white lg:flex lg:w-64 lg:shrink-0 lg:flex-col">
-        <div className="px-5 py-5 lg:py-8">
-          <Link href="/admin/dashboard" className="block">
-            <span className="font-serif text-xl tracking-widest">
-              TERA CROCHET
-            </span>
-            <span className="mt-1 block text-[10px] tracking-[0.25em] text-sand">
-              ADMINISTRATION
+    <div className="min-h-screen bg-[#F4F1EC] text-ink">
+      {/* Menu latéral (ordinateur) */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-[#1B2336] text-white lg:flex">
+        <div className="px-5 py-8">
+          <Link href="/admin/dashboard" className="flex items-center gap-3">
+            <YarnIcon className="h-9 w-9 shrink-0 text-white" />
+            <span>
+              <span className="block font-serif text-lg tracking-widest">
+                TERA CROCHET
+              </span>
+              <span className="mt-0.5 block text-[10px] tracking-[0.25em] text-sand">
+                ADMINISTRATION
+              </span>
             </span>
           </Link>
         </div>
 
-        <nav className="flex gap-1 px-3 pb-3 lg:flex-1 lg:flex-col lg:pb-0">
-          {navItems.map(({ label, href, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/85 transition hover:bg-white/10"
-            >
-              <Icon size={17} strokeWidth={1.6} />
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <div className="flex-1">
+          <AdminNav variant="sidebar" />
+        </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-white/10 px-5 py-4 text-xs lg:block">
+        <div className="border-t border-white/10 px-5 py-4 text-xs">
           {email && <p className="truncate text-white/60">{email}</p>}
-          <form action={logout} className="lg:mt-3">
+          <form action={logout} className="mt-3">
             <button
               type="submit"
               className="inline-flex items-center gap-2 text-white/85 transition hover:text-white"
@@ -54,7 +46,53 @@ export default async function PanelLayout({
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1 p-5 sm:p-8 lg:p-10">{children}</div>
+      {/* En-tête (téléphone) : logo et menu du compte */}
+      <header className="relative z-40 bg-[#1B2336] px-4 pb-3 pt-4 text-white lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/admin/dashboard" className="flex min-w-0 items-center gap-3">
+            <YarnIcon className="h-11 w-11 shrink-0 text-white" />
+            <span className="h-10 w-px shrink-0 bg-white/30" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block truncate font-serif text-xl tracking-wider">
+                TERA CROCHET
+              </span>
+              <span className="mt-0.5 block text-[10px] tracking-[0.3em] text-sand">
+                ADMINISTRATION
+              </span>
+            </span>
+          </Link>
+          <UserMenu email={email} logoutAction={logout} />
+        </div>
+      </header>
+
+      {/* Onglets (téléphone) : restent visibles en faisant défiler */}
+      <div className="sticky top-0 z-30 bg-[#1B2336] text-white shadow-md lg:hidden">
+        <AdminNav variant="tabs" />
+      </div>
+
+      <div className="lg:pl-64">
+        <div className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-10">{children}</div>
+
+        <footer className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-10">
+          <div className="flex items-center justify-center gap-3 rounded-full bg-white/70 px-4 py-3 text-xs text-muted">
+            <svg
+              viewBox="0 0 16 16"
+              className="h-4 w-4 shrink-0 text-[#1B2336]"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <rect x="1" y="8" width="3.5" height="7" rx="0.8" />
+              <rect x="6.25" y="2" width="3.5" height="13" rx="0.8" />
+              <rect x="11.5" y="5" width="3.5" height="10" rx="0.8" />
+            </svg>
+            <span className="text-ink">
+              Tera Crochet © {new Date().getFullYear()}
+            </span>
+            <span aria-hidden="true">|</span>
+            <span>Administration</span>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
